@@ -1,0 +1,16 @@
+2601 · CARRER EXEMPLE 10 — CARNISSERIA "LA MOSTRA"
+Llicència d'activitats · comunicació annex III.b · TRÀMIT A (memòria + certificat)
+Estat: PRESENTAT el 18/10/2026 · neteja després del lliurament feta el 28/11/2026
+Estructura de la carpeta — actualitzat 28/11/2026
+
+------------------------------------------------------------------
+DADES CLAU DE L'EXPEDIENT
+------------------------------------------------------------------
+Adreça              C/ Exemple 10, planta baixa porta 01, 08015 Barcelona
+Ref. cadastral      1111111XX1111X1111XX
+Titular             Persona Física Exemple
+Assabentat d'obres  02-2026AS00000, admès el 24/07/2026
+Superfícies         115,73 m² útils · 125,00 m² construïts · 35,40 m² de venda neta (≥ 35 m²)
+Potència            6,90 kW contractats · 6,50 kW instal·lats · 5,20 kW simultanis
+Epígraf municipal   4722B1 - Comerç al detall de carnisseria
+Desnivell d'accés   5 cm

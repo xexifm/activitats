@@ -1,0 +1,7 @@
+# dades i configuració locals (no van al repositori)
+dades/
+config.json
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
