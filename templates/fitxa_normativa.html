@@ -1,0 +1,78 @@
+{% extends "_fitxa.html" %}
+{% macro text_punt(p, camp, i, files=2) -%}
+{%- if p.calculat and camp in p.calculat -%}
+  <div class="calc-text">{{ p.calculat[camp] }}</div>
+  <details class="plantilla"><summary>plantilla</summary>{{ cel('normativa.punts.' ~ i ~ '.' ~ camp, 'text', p[camp]) }}</details>
+{%- else -%}{{ cel('normativa.punts.' ~ i ~ '.' ~ camp, 'text', p[camp]) }}{%- endif -%}
+{%- endmacro %}
+{% block pestanya %}
+{% set punts = exp.normativa.punts %}
+{% set compte = {} %}
+{% for k in ESTATS_PUNT %}{% set _ = compte.update({k: punts|selectattr('estat', 'equalto', k)|list|length}) %}{% endfor %}
+{% set tancats = compte['C'] + compte['NA'] + compte['INFO'] %}
+{% set filtre = request.args.get('estat', '') %}
+
+{% if not punts %}
+<section class="caixa">
+  <p>Aquest expedient no té punts de normativa.</p>
+  <form method="post" action="{{ url_for('carregar_cataleg', codi=codi) }}"><input type="hidden" name="marca" value="{{ marca }}">
+    <button class="boto">Carrega el catàleg sencer</button> <span class="gris">(tots els punts, sense revisar)</span></form>
+</section>
+{% else %}
+<section class="caixa resum-norm">
+  <div class="barra gran"><div style="width: {{ (100 * tancats / punts|length)|round }}%"></div></div>
+  <p><b>{{ tancats }} de {{ punts|length }}</b> tancats ·
+    {% for k, nom in ESTATS_PUNT.items() %}{% if compte[k] %}
+      <a class="est est-{{ k or 'buit' }} {{ 'actiu' if filtre == k }}" href="?estat={{ k or '-' }}">{{ nom }} {{ compte[k] }}</a>{% endif %}{% endfor %}
+    {% if filtre %} · <a href="?">tots</a>{% endif %}</p>
+  {% if exp.calculats.data %}<p class="gris">Els textos en <span class="calculat">gris blau</span> són calculats pels generadors ({{ exp.calculats.data }}): surten de dades.py. Si canvies l'estat d'un punt calculat, l'estat passa a ser manual.</p>{% endif %}
+</section>
+
+<form method="post">
+{% if exp.normativa.normes %}
+<details class="caixa" {{ 'open' if not filtre }}>
+  <summary><b>Normes que apliquen</b> <span class="gris">({{ exp.normativa.normes|selectattr('aplica', 'ne', 'No')|list|length }} de {{ exp.normativa.normes|length }})</span></summary>
+  <table class="taula edit petita">
+    <tr><th>Norma</th><th>Àmbit</th><th>Aplica</th><th>Motiu</th></tr>
+    {% for n in exp.normativa.normes %}{% set i = loop.index0 %}
+    <tr class="{{ 'no-aplica' if n.aplica == 'No' }}"><td>{{ n.norma }}</td><td class="gris">{{ n.ambit }}</td>
+      <td>{{ cel('normativa.normes.' ~ i ~ '.aplica', 'str', n.aplica, ['Sí', 'Parcial', 'No']) }}</td>
+      <td>{{ cel('normativa.normes.' ~ i ~ '.motiu', 'str', n.motiu) }}</td></tr>{% endfor %}
+  </table>
+</details>
+{% endif %}
+
+{% set titols = {} %}{% for b in exp.normativa.blocs %}{% set _ = titols.update({b.clau: b.titol}) %}{% endfor %}
+{% set ordre = exp.normativa.ordre or (exp.normativa.blocs|map(attribute='clau')|list) %}
+{% set ordre = ordre + (punts|map(attribute='bloc')|unique|reject('in', ordre)|list) %}
+{% for bloc in ordre %}
+  {% set del_bloc = [] %}
+  {% for p in punts %}{% if p.bloc == bloc and (not filtre or p.estat == filtre or (filtre == '-' and not p.estat)) %}{% set _ = del_bloc.append((loop.index0, p)) %}{% endif %}{% endfor %}
+  {% if del_bloc %}
+  <section class="caixa bloc">
+    <h2>{{ titols.get(bloc, bloc) }} <span class="gris">({{ del_bloc|length }})</span></h2>
+    <table class="taula edit norm">
+      <tr><th>Punt</th><th>Exigència</th><th>Estat</th><th>Projecte: valor o justificació</th><th>In situ</th></tr>
+      {% for i, p in del_bloc %}
+      <tr class="fila-{{ p.estat or 'buit' }}">
+        <td class="col-ref"><b>{{ p.codi or p.id }}</b>{% if p.codi and p.codi != p.id %} <span class="gris">· {{ p.id }}</span>{% endif %}<br>
+          {{ text_punt(p, 'referencia', i) }}</td>
+        <td class="col-exi">{{ text_punt(p, 'exigencia', i) }}{% if p.quantitatiu %}<span class="quant" title="Exigència quantitativa: per marcar «Compleix» cal valor i font">quantitatiu</span>{% endif %}</td>
+        <td class="col-est">
+          <input type="hidden" name="t:normativa.punts.{{ i }}.estat" value="str">
+          <select name="c:normativa.punts.{{ i }}.estat" class="est-{{ p.estat or 'buit' }}">
+            {% for k, nom in ESTATS_PUNT.items() %}<option value="{{ k }}" {{ 'selected' if k == p.estat }}>{{ nom }}</option>{% endfor %}
+          </select>{% if p.estat_expr %}<div class="calculat" title="{{ p.estat_expr }}">estat calculat</div>{% endif %}</td>
+        <td class="col-just">{{ text_punt(p, 'justificacio', i) }}
+          <div class="vf"><input type="hidden" name="t:normativa.punts.{{ i }}.valor_projecte" value="str"><input type="text" name="c:normativa.punts.{{ i }}.valor_projecte" value="{{ p.valor_projecte }}" placeholder="valor del projecte"><input type="hidden" name="t:normativa.punts.{{ i }}.font" value="str"><input type="text" name="c:normativa.punts.{{ i }}.font" value="{{ p.font }}" placeholder="font (plànol, fitxa...)"></div></td>
+        <td class="col-situ">{{ text_punt(p, 'in_situ', i) }}
+          <label class="check">{{ cel('normativa.punts.' ~ i ~ '.comprovat_in_situ', 'bool', p.comprovat_in_situ) }} comprovat</label></td>
+      </tr>{% endfor %}
+    </table>
+  </section>
+  {% endif %}
+{% endfor %}
+{% include "_desar.html" %}
+</form>
+{% endif %}
+{% endblock %}

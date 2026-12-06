@@ -1,0 +1,17 @@
+{% extends "_fitxa.html" %}
+{% block pestanya %}
+<form method="post" class="caixa">
+  <h2>Pendents <span class="gris">({{ exp.pendents|rejectattr('resolt')|list|length }} oberts de {{ exp.pendents|length }})</span></h2>
+  <table class="taula edit">
+    <tr>{% for c, et, t, o in F.COLS_PENDENTS %}<th>{{ et }}</th>{% endfor %}</tr>
+    {% for p in exp.pendents %}{% set i = loop.index0 %}
+    <tr class="{{ 'resolt' if p.resolt }} grav-{{ p.gravetat }}">
+      {% for c, et, t, o in F.COLS_PENDENTS %}<td class="col-{{ c }}">{{ cel('pendents.' ~ i ~ '.' ~ c, 'text' if c == 'text' else t, p[c], o) }}</td>{% endfor %}
+    </tr>{% endfor %}
+    <tr class="nova"><td colspan="5"><b>Afegeix un pendent</b></td></tr>
+    <tr class="nova">{% for c, et, t, o in F.COLS_PENDENTS %}<td>{{ cel('pendents.+.' ~ c, 'text' if c == 'text' else t, 'Comprovació' if c == 'gravetat' else ('' if t != 'bool' else False), o) }}</td>{% endfor %}</tr>
+  </table>
+  <p class="gris">Els pendents no s'esborren: es marquen com a resolts.</p>
+  {% include "_desar.html" %}
+</form>
+{% endblock %}

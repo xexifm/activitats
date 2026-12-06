@@ -1,0 +1,43 @@
+{# Camps de formulari. ruta: «titular.nom»; tipus: str | num | int | bool | llista #}
+{% macro camp(ruta, etiqueta, tipus, valor, opcions=None, lectura=False, ample=False) -%}
+<label class="camp {{ 'ample' if ample }} {{ 'buit' if valor in (None, '', []) and tipus != 'bool' }}">
+  <span>{{ etiqueta }}</span>
+  {%- if lectura %}
+    <b class="lectura">{% if tipus == 'bool' %}{{ 'Sí' if valor else 'No' }}{% elif tipus == 'num' %}{{ valor|xifra }}{% else %}{{ valor }}{% endif %}</b>
+  {%- else %}
+  <input type="hidden" name="t:{{ ruta }}" value="{{ tipus }}">
+  {%- if tipus == 'bool' %}
+    <input type="checkbox" name="c:{{ ruta }}" value="1" {{ 'checked' if valor }}>
+  {%- elif opcions %}
+    <select name="c:{{ ruta }}">
+      {% if valor not in opcions|map('first') and valor not in opcions %}<option value="{{ valor or '' }}" selected>{{ valor or '—' }}</option>{% endif %}
+      {% for o in opcions %}{% set v = o[0] if o is not string else o %}{% set t = o[1] if o is not string else o %}
+      <option value="{{ v }}" {{ 'selected' if v == valor }}>{{ t }}</option>{% endfor %}
+    </select>
+  {%- elif tipus == 'llista' %}
+    <input type="text" name="c:{{ ruta }}" value="{{ (valor or [])|join('; ') }}">
+  {%- elif tipus == 'pct' %}
+    <input type="text" name="c:{{ ruta }}" value="{{ (valor * 100)|xifra(0) if valor is not none else '' }}">
+  {%- else %}
+    <input type="text" name="c:{{ ruta }}" value="{{ valor|xifra if tipus == 'num' else (valor if valor is not none else '') }}">
+  {%- endif %}
+  {%- endif %}
+</label>
+{%- endmacro %}
+
+{% macro cel(ruta, tipus, valor, opcions=None) -%}
+<input type="hidden" name="t:{{ ruta }}" value="{{ tipus }}">
+{%- if tipus == 'bool' -%}
+<input type="checkbox" name="c:{{ ruta }}" value="1" {{ 'checked' if valor }}>
+{%- elif opcions -%}
+<select name="c:{{ ruta }}">{% if valor not in opcions %}<option value="{{ valor or '' }}" selected>{{ valor or '—' }}</option>{% endif %}{% for o in opcions %}<option {{ 'selected' if o == valor }}>{{ o }}</option>{% endfor %}</select>
+{%- elif tipus == 'llista' -%}
+<input type="text" name="c:{{ ruta }}" value="{{ (valor or [])|join('; ') }}">
+{%- elif tipus == 'num' -%}
+<input type="text" name="c:{{ ruta }}" value="{{ valor|xifra }}">
+{%- elif tipus == 'text' -%}
+<textarea name="c:{{ ruta }}" rows="{{ [[((valor or '')|length // 38) + 1, 2]|max, 6]|min }}">{{ valor or '' }}</textarea>
+{%- else -%}
+<input type="text" name="c:{{ ruta }}" value="{{ valor if valor is not none else '' }}">
+{%- endif -%}
+{%- endmacro %}

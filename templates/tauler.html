@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block cos %}
+<h1>Expedients <span class="gris">({{ total }})</span></h1>
+<form class="filtres" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="Cerca: codi, adreça, activitat..." autofocus>
+  <select name="estat" onchange="this.form.submit()">
+    <option value="">Tots els estats</option>
+    {% for e in ESTATS %}<option value="{{ e }}" {{ 'selected' if e == estat }}>{{ e }}{% if compte[e] %} ({{ compte[e] }}){% endif %}</option>{% endfor %}
+    <option value="sense fitxa" {{ 'selected' if estat == 'sense fitxa' }}>Sense fitxa ({{ sense_fitxa }})</option>
+  </select>
+  <button>Filtra</button>
+  {% if q or estat %}<a href="{{ url_for('tauler') }}">Treu els filtres</a>{% endif %}
+</form>
+<table class="taula">
+  <thead><tr>
+    <th>Codi</th><th>Establiment</th><th>Adreça</th><th>Tràmit</th><th>Estat</th>
+    <th title="Pendents bloquejants o imprescindibles sense resoldre">Pendents greus</th>
+    <th title="Documents que el titular encara no ha signat">Per signar</th><th>Última modificació</th><th></th>
+  </tr></thead>
+  <tbody>
+  {% for f in files %}
+    <tr class="{{ 'sense-fitxa' if f.sense_fitxa }}">
+      <td class="codi">{% if f.sense_fitxa %}{{ f.codi }}{% else %}<a href="{{ url_for('expedient', codi=f.codi) }}">{{ f.codi }}</a>{% endif %}</td>
+      <td>{{ f.establiment }}</td>
+      <td>{{ f.adreca }}</td>
+      <td class="centre">{{ f.tramit }}</td>
+      <td>{% if f.sense_fitxa %}<span class="etiqueta gris">sense fitxa</span>{% else %}<span class="etiqueta" data-estat="{{ f.estat }}">{{ f.estat }}</span>{% endif %}</td>
+      <td class="centre">{% if f.bloquejants %}<span class="xifra vermell" title="{{ f.bloquejants }} bloquejants">{{ f.pendents_greus }}</span>{% elif f.pendents_greus %}<span class="xifra groc">{{ f.pendents_greus }}</span>{% elif not f.sense_fitxa %}<span class="gris">0</span>{% endif %}</td>
+      <td class="centre">{% if f.per_signar %}<span class="xifra groc">{{ f.per_signar }}</span>{% elif not f.sense_fitxa %}<span class="gris">0</span>{% endif %}</td>
+      <td class="gris">{{ f.modificat }}</td>
+      <td class="accions">
+        {% if f.sense_fitxa %}<a class="boto" href="{{ url_for('crear_fitxa', codi=f.codi) }}">Crear fitxa</a>{% endif %}
+        {% if not f.sense_carpeta %}<a href="{{ url_for('obrir_carpeta', codi=f.codi) }}" title="Obre la carpeta a l'Explorador">Carpeta</a>{% else %}<span class="vermell">sense carpeta</span>{% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="9" class="gris">Cap expedient amb aquests filtres.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if avisos %}<div class="avisos"><b>Avisos</b><ul>{% for a in avisos %}<li>{{ a }}</li>{% endfor %}</ul></div>{% endif %}
+{% endblock %}

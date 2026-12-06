@@ -1,0 +1,13 @@
+{% extends "_fitxa.html" %}
+{% block pestanya %}
+{% if not carpeta %}<p class="vermell">No es troba la carpeta de l'expedient.</p>{% else %}
+{% for nom, fitxers in seccions %}
+<section class="caixa">
+  <h2>{{ nom }} <span class="gris">({{ fitxers|length }})</span>
+    {% if nom != 'Arrel' %}<a class="petit" href="{{ url_for('obrir_carpeta', codi=codi, sub=nom) }}">obre la carpeta</a>{% endif %}</h2>
+  {% if fitxers %}<ul class="fitxers">{% for f in fitxers %}{% set rel = f.relative_to(carpeta).as_posix() %}
+    <li><a href="{{ url_for('obrir_fitxer', codi=codi, f=rel) }}">{{ rel.split('/', 1)[1] if nom != 'Arrel' else rel }}</a></li>{% endfor %}</ul>
+  {% else %}<p class="gris">Buida.</p>{% endif %}
+</section>
+{% endfor %}{% endif %}
+{% endblock %}

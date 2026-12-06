@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<title>{% block titol %}Gestor de llicències{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='estil.css') }}">
+</head>
+<body>
+<header>
+  <a class="marca" href="{{ url_for('tauler') }}">Llicències d'activitats</a>
+  <nav>
+    <a href="{{ url_for('tauler') }}">Tauler</a>
+    <a href="{{ url_for('honoraris') }}">Honoraris</a>
+    <a href="{{ url_for('nou_expedient') }}">Nou expedient</a>
+  </nav>
+</header>
+<main>
+{% with missatges = get_flashed_messages() %}
+  {% for m in missatges %}<div class="flash">{{ m }}</div>{% endfor %}
+{% endwith %}
+{% block cos %}{% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block titol %}{{ codi }} · Gestor{% endblock %}
+{% block cos %}
+{% set e = exp.establiment %}
+<h1>{{ codi }} · {{ e.nom_comercial or e.activitat }} <span class="etiqueta" data-estat="{{ exp.estat }}">{{ exp.estat }}</span></h1>
+<p class="gris">{{ e.adreca }} · tràmit {{ exp.tramit or '?' }} · <a href="{{ url_for('obrir_carpeta', codi=codi) }}">Obre la carpeta</a></p>
+<p class="gris">La fitxa completa (pestanyes) és el pas següent.</p>
+{% endblock %}

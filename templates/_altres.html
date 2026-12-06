@@ -1,0 +1,5 @@
+{% set sec = 'titular' if pestanya == 'titular' else 'establiment' %}
+{% if exp[sec].altres %}
+<h3>Altres dades importades <span class="gris">(no encaixaven en cap camp)</span></h3>
+<table class="taula petita">{% for a in exp[sec].altres %}<tr><td>{{ a.etiqueta }}</td><td>{{ a.valor }}</td><td class="gris">{{ a.origen }}</td></tr>{% endfor %}</table>
+{% endif %}

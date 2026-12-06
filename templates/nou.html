@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block cos %}
+<h1>Nou expedient</h1>
+{% if errors %}<div class="errors">{% for e in errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+<form method="post" class="caixa">
+  <div class="camps">
+    <label class="camp"><span>Codi (AANN)</span><input type="text" name="codi" value="{{ d.codi }}" {{ 'readonly' if pla }}></label>
+    <label class="camp"><span>Tràmit</span>
+      <select name="tramit" {{ 'disabled' if pla }}>
+        <option value="A" {{ 'selected' if d.tramit == 'A' }}>A · memòria + certificat</option>
+        <option value="B" {{ 'selected' if d.tramit == 'B' }}>B · només certificat</option>
+      </select>{% if pla %}<input type="hidden" name="tramit" value="{{ d.tramit }}">{% endif %}</label>
+    <label class="camp"><span>Adreça (curta, per al nom de la carpeta)</span><input type="text" name="adreca" value="{{ d.adreca }}" placeholder="Rocafort 50" {{ 'readonly' if pla }}></label>
+    <label class="camp"><span>Activitat</span><input type="text" name="activitat" value="{{ d.activitat }}" placeholder="Carnisseria" {{ 'readonly' if pla }}></label>
+    <label class="camp"><span>Nom comercial</span><input type="text" name="nom_comercial" value="{{ d.nom_comercial }}" {{ 'readonly' if pla }}></label>
+    <label class="camp"><span>Titular</span><input type="text" name="titular" value="{{ d.titular }}" {{ 'readonly' if pla }}></label>
+    <label class="camp ample"><span>Nom de la carpeta (buit = «AANN - ADREÇA ACTIVITAT»)</span><input type="text" name="carpeta" value="{{ d.carpeta }}" {{ 'readonly' if pla }}></label>
+  </div>
+  {% if pla %}
+  <h2 style="margin-top: 16px">Es farà això</h2>
+  <ul>{% for p in pla %}<li>{{ p }}</li>{% endfor %}
+    <li>Carregar a la fitxa els punts del catàleg de normativa (sense revisar)</li></ul>
+  <p class="gris">Els generadors model porten encara les dades de la 2638 com a exemple: s'han de substituir a <code>dades.py</code>.</p>
+  <h3>00_LLEGEIX-ME.txt</h3>
+  <pre class="informe">{{ llegeix_me }}</pre>
+  <input type="hidden" name="confirmar" value="1">
+  <div class="desar"><button class="boto primari">Crea l'expedient</button> <a href="{{ url_for('nou_expedient') }}">Torna a començar</a></div>
+  {% else %}
+  <div class="desar"><button class="boto primari">Revisa què es farà</button> <span class="gris">Encara no es crea res.</span></div>
+  {% endif %}
+</form>
+{% endblock %}

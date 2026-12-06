@@ -1,0 +1,50 @@
+{% extends "_fitxa.html" %}
+{% block pestanya %}
+<section class="caixa">
+  <h2>Regenera documents</h2>
+  {% for a in avisos %}<p class="vermell">{{ a }}</p>{% endfor %}
+
+  {% if fet is not none %}
+    <p><b>Fet.</b> Les versions anteriors són a <code>05 - Antic</code>.</p>
+    {% if fet %}<ul>{% for f in fet %}<li>{{ f }}</li>{% endfor %}</ul>{% else %}<p class="gris">No hi havia res a canviar.</p>{% endif %}
+    {% if refer_annexos %}
+    <form method="post"><input type="hidden" name="accio" value="generar"><input type="hidden" name="nomes" value="ANNEXOS.pdf">
+      <p>La representació o la REMAB han canviat i són als annexos (AN 1, AN 2).
+        <button class="boto primari">Torna a generar els annexos</button></p></form>
+    {% endif %}
+    {% if conjunt %}<p class="vermell">El PDF conjunt CERTIFICAT_PLANOLS_ANNEXOS no es regenera: s'ha de tornar a fer (i a signar).</p>{% endif %}
+    <p><a href="{{ url_for('fitxa', codi=codi, pestanya='fitxers') }}">Veure els fitxers</a></p>
+
+  {% elif resultats is not none %}
+    <table class="taula">
+      <tr><th>Document</th><th>Estat</th><th>Vigent</th><th>Nou</th><th>Què canvia</th></tr>
+      {% for r in resultats %}
+      <tr>
+        <td>{{ r.nom }}</td>
+        <td><span class="etiqueta" data-estat="{{ r.estat }}">{{ r.estat }}</span></td>
+        <td>{{ r.vigent }}</td>
+        <td>{% if r.estat in ('canviat', 'nou') %}{{ r.desti }}{% if r.antic %}<br><span class="gris">el vigent a {{ r.antic }}</span>{% endif %}{% endif %}</td>
+        <td>{{ r.detall }}{% if r.mostra %}<ul class="petit">{% for m in r.mostra %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% set n = resultats|selectattr('estat', 'in', ['canviat', 'nou'])|list|length %}
+    {% if n %}
+    <form method="post" class="desar">
+      <input type="hidden" name="accio" value="confirmar"><input type="hidden" name="id" value="{{ id }}">
+      <button class="boto primari">Desa {{ n }} document{{ 's' if n != 1 }} com a versió nova</button>
+      <a href="{{ url_for('regenerar_documents', codi=codi) }}">Cancel·la</a>
+    </form>
+    {% else %}<p>Cap document ha canviat: no es fa cap versió nova.</p>{% endif %}
+
+  {% else %}
+    <p>Executa els generadors de l'expedient amb les dades de la fitxa i compara cada document amb el vigent.
+      Abans de desar res, et mostra què canvia. Només es fa versió nova dels documents que canvien; l'anterior va a
+      <code>05 - Antic</code>.</p>
+    <p class="gris">Es fan: DADES, CAD, PLANOLS, REMAB, REPRESENTACIO, TREBALL_INTERN (.docx i .pdf, amb el Word) i ANNEXOS (tràmit B).
+      No es fan la memòria, el certificat ni el PDF conjunt. Tarda uns 30 segons.</p>
+    <form method="post"><input type="hidden" name="accio" value="generar">
+      <button class="boto primari">Genera i compara</button> <span class="gris">Encara no es desa res.</span></form>
+  {% endif %}
+</section>
+{% endblock %}

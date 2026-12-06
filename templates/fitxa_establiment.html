@@ -1,0 +1,31 @@
+{% extends "_fitxa.html" %}
+{% block pestanya %}
+{% set s = exp.superficies %}{% set calc = s.origen == 'generadors' %}
+<form method="post">
+<section class="caixa">
+  <h2>Establiment</h2>
+  <div class="camps">{% for c, et, t, o in F.CAMPS_ESTABLIMENT %}{{ camp('establiment.' ~ c, et, t, exp.establiment[c], o) }}{% endfor %}</div>
+  {% include "_altres.html" with context %}
+</section>
+<section class="caixa">
+  <h2>Superfícies {% if calc %}<span class="calculat">calculat pels generadors{% if s.data %} · {{ s.data }}{% endif %}</span>{% endif %}</h2>
+  {% if calc %}<p class="gris">Surten de la geometria de dades.py: es canvien allà i es regenera.</p>{% endif %}
+  <div class="camps">{% for c, et, t, o in F.CAMPS_SUPERFICIES %}{{ camp('superficies.' ~ c, et, t, s[c], o, lectura=calc) }}{% endfor %}</div>
+</section>
+<section class="caixa">
+  <h2>Instal·lacions</h2>
+  <div class="camps">{% for c, et, t, o in F.CAMPS_INSTAL %}{{ camp('instal_lacions.' ~ c, et, t, exp.instal_lacions[c], o,
+      lectura=(calc and c in ('potencia_instal_lada_kw', 'potencia_simultania_kw'))) }}{% endfor %}</div>
+  {% if exp.maquinaria %}
+  <h3>Maquinària <span class="gris">({{ exp.maquinaria|length }} equips; en groc, potència estimada)</span></h3>
+  <table class="taula petita"><tr><th>Núm.</th><th>Equip</th><th>Unitats</th><th>kW</th><th>Situació</th></tr>
+  {% for m in exp.maquinaria %}<tr class="{{ 'groc' if m.estimat }}"><td>{{ m.n }}</td><td>{{ m.equip }}</td><td>{{ m.unitats }}</td><td>{{ m.kw|xifra }}</td><td>{{ m.situacio }}</td></tr>{% endfor %}
+  </table>{% endif %}
+</section>
+<section class="caixa">
+  <h2>Agents</h2>
+  <div class="camps">{% for c, et, t, o in F.CAMPS_AGENTS %}{{ camp('agents.' ~ c, et, t, exp.agents[c], o) }}{% endfor %}</div>
+</section>
+{% include "_desar.html" %}
+</form>
+{% endblock %}

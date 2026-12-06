@@ -1,0 +1,75 @@
+GESTOR DE LLICÈNCIES D'ACTIVITATS
+Programa local per veure i portar els expedients de LA. Actualitzat: 06/12/2026
+
+------------------------------------------------------------------
+COM S'OBRE
+------------------------------------------------------------------
+Doble clic a GESTOR.bat. S'obre el navegador a http://localhost:8765.
+Per tancar-lo, tanca la finestra negra.
+La primera vegada prepara l'entorn de Python a %USERPROFILE%\.gestor-llicencies
+(fora del Drive). Cal Python 3.10 o posterior.
+
+  GESTOR.bat            obre el gestor
+  GESTOR.bat importar   importació inicial (mostra l'informe i pregunta s/N)
+
+------------------------------------------------------------------
+QUÈ HI HA
+------------------------------------------------------------------
+Tauler          expedients, estat, pendents greus, documents per signar; cerca i filtre
+Fitxa           Resum · Titular · Establiment i superfícies · Normativa · Documents ·
+                Pendents · Honoraris · Fitxers
+Honoraris       tots els expedients, amb el saldo entre en Sergi i l'Andrea
+Nou expedient   crea la carpeta (01-06, 00_LLEGEIX-ME.txt, Generadors) i la fitxa;
+                abans mostra què farà i demana confirmació
+Regenera documents  (a la capçalera de la fitxa) executa els generadors amb les dades de la
+                fitxa, compara cada document amb el vigent i, si en Sergi ho confirma, fa versió
+                nova només dels que canvien (l'anterior a 05 - Antic). DADES, CAD, PLANOLS, REMAB,
+                REPRESENTACIO, TREBALL_INTERN (.pdf amb el Word) i ANNEXOS. No fa la memòria, el
+                certificat ni el PDF conjunt. Tarda uns 40 segons
+
+------------------------------------------------------------------
+ON SÓN LES DADES
+------------------------------------------------------------------
+dades\expedients\AANN.json     una fitxa per expedient (l'única font de les dades
+                               administratives: titular, establiment, estat,
+                               documents, pendents, normativa, honoraris)
+dades\cataleg_normativa.json   catàleg de normativa (del checklist xlsx)
+dades\despatx.json             dades de la projectista, per a tots els expedients
+dades\historic\AANN\           còpia de la fitxa abans de cada desament; les de més
+                               de 30 dies es guarden en un .zip per mes
+config.json                    rutes (carpeta LA, dades, xlsx d'honoraris, Python dels
+                               generadors) i port. Un camp buit = valor per defecte
+
+La geometria (cotes, PCI, aigua, registres) es queda a dades.py de cada expedient.
+Les superfícies, l'ocupació i les potències que surten de la geometria es veuen al
+gestor marcades «calculat pels generadors» i no s'editen aquí.
+
+------------------------------------------------------------------
+REGLES
+------------------------------------------------------------------
+- Només escriu a dades\, el que crea «Nou expedient» i les versions noves de «Regenera
+  documents» (sempre amb confirmació; mai sobreescriu: l'anterior va a 05 - Antic, o a
+  05 - Antic\AAAA-MM-DD_abans_regenerar si el document no té número). No toca CLAUDE.md,
+  la skill ni els xlsx d'en Sergi. La carpeta compartida de l'Andrea, només lectura.
+- Mai esborra res.
+- Si la fitxa ha canviat al disc des que l'has obert (Drive, una altra finestra,
+  Claude), no desa: avisa i ofereix recarregar.
+- Cap «Compleix» en un punt quantitatiu sense valor del projecte i font.
+- Ignora *.tmp, ~$* i les còpies de conflicte de Drive «(1)».
+
+------------------------------------------------------------------
+COM S'ACTUALITZA EL CATÀLEG DE NORMATIVA
+------------------------------------------------------------------
+1. Edita 03 - NORMATIVA BCN\00_CHECKLIST_NORMATIVA_vN.xlsx i desa'l com a versió nova
+   (_v3, _v4...; l'anterior a Antic, com sempre).
+2. GESTOR.bat importar: detecta la N més alta i, si ha canviat, desa el catàleg nou
+   (l'anterior queda a dades\historic\cataleg). Les fitxes existents no es toquen.
+3. Els expedients nous comencen amb el catàleg sencer. A un expedient existent sense
+   punts: pestanya Normativa > «Carrega el catàleg sencer».
+
+------------------------------------------------------------------
+PROVES
+------------------------------------------------------------------
+%USERPROFILE%\.gestor-llicencies\.venv\Scripts\python.exe -m pytest tests -p no:cacheprovider
+Fan servir una còpia de mostra (tests\mostra\LA), mai la carpeta real.
+El codi és també al repositori GitHub xexifm/activitats.

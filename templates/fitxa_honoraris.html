@@ -1,0 +1,31 @@
+{% extends "_fitxa.html" %}
+{% block pestanya %}
+{% set h = exp.honoraris %}
+<form method="post">
+<section class="caixa">
+  <h2>Honoraris</h2>
+  <div class="camps">{% for c, et, t, o in F.CAMPS_HONORARIS %}{{ camp('honoraris.' ~ c, et, t, h[c], o) }}{% endfor %}</div>
+  <table class="taula petita resum-hon">
+    <tr><th></th><th>Total</th><th>Sergi ({{ (calc.pct_sergi * 100)|xifra(0) }} %)</th><th>Andrea ({{ (calc.pct_andrea * 100)|xifra(0) }} %)</th></tr>
+    <tr><td>Base</td><td>{{ calc.base|euros }}</td><td></td><td></td></tr>
+    <tr><td>IRPF</td><td>{{ calc.irpf|euros }}</td><td></td><td></td></tr>
+    <tr><td>Net</td><td><b>{{ calc.net|euros }}</b></td><td>{{ calc.pertoca.Sergi|euros }}</td><td>{{ calc.pertoca.Andrea|euros }}</td></tr>
+    <tr><td>Cobrat</td><td>{{ (calc.cobrat.Sergi + calc.cobrat.Andrea)|euros }}</td><td>{{ calc.cobrat.Sergi|euros }}</td><td>{{ calc.cobrat.Andrea|euros }}</td></tr>
+    <tr><td>Saldo (cobrat − pertoca)</td><td></td><td class="{{ 'vermell' if calc.saldo.Sergi < 0 }}">{{ calc.saldo.Sergi|euros }}</td><td class="{{ 'vermell' if calc.saldo.Andrea < 0 }}">{{ calc.saldo.Andrea|euros }}</td></tr>
+    <tr><td>Pendent de cobrar del client</td><td class="{{ 'groc' if calc.pendent_cobrar > 0.005 }}">{{ calc.pendent_cobrar|euros }}</td><td></td><td></td></tr>
+  </table>
+  <p>{{ model_balanc(calc.saldo.Sergi) }}</p>
+</section>
+<section class="caixa">
+  <h2>Cobraments</h2>
+  <table class="taula edit">
+    <tr>{% for c, et, t, o in F.COLS_COBRAMENTS %}<th>{{ et }}</th>{% endfor %}</tr>
+    {% for cb in h.cobraments %}{% set i = loop.index0 %}
+    <tr>{% for c, et, t, o in F.COLS_COBRAMENTS %}<td class="col-{{ c }}">{{ cel('honoraris.cobraments.' ~ i ~ '.' ~ c, t, cb[c], o) }}</td>{% endfor %}</tr>{% endfor %}
+    <tr class="nova">{% for c, et, t, o in F.COLS_COBRAMENTS %}<td>{{ cel('honoraris.cobraments.+.' ~ c, t, 'Sergi' if c == 'qui' else '', o) }}</td>{% endfor %}</tr>
+  </table>
+  <p class="gris">Fórmules com les de l'xlsx d'honoraris. L'xlsx de la carpeta compartida no es toca.</p>
+</section>
+{% include "_desar.html" %}
+</form>
+{% endblock %}

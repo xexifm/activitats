@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_macros.html" import camp, cel %}
+{% block titol %}{{ codi }} · {{ exp.establiment.nom_comercial or exp.establiment.activitat }}{% endblock %}
+{% block cos %}
+{% set e = exp.establiment %}
+<div class="capcalera">
+  <h1>{{ codi }} · {{ e.nom_comercial or e.activitat or exp.carpeta }}
+    <span class="etiqueta" data-estat="{{ exp.estat }}">{{ exp.estat }}</span></h1>
+  <p class="gris">{{ e.adreca }}{% if exp.tramit %} · tràmit {{ exp.tramit }}{% endif %} · {{ exp.titular.nom }}
+    {% if carpeta %} · <a href="{{ url_for('obrir_carpeta', codi=codi) }}">Obre la carpeta</a> · <a href="{{ url_for('regenerar_documents', codi=codi) }}">Regenera documents</a>{% else %} · <span class="vermell">sense carpeta</span>{% endif %}</p>
+</div>
+<nav class="pestanyes">
+  {% for clau, nom in PESTANYES %}<a href="{{ url_for('fitxa', codi=codi, pestanya=clau) }}" class="{{ 'activa' if clau == pestanya }}">{{ nom }}</a>{% endfor %}
+</nav>
+{% if errors %}
+<div class="errors">{% for e in errors %}<div>{{ e }}</div>{% endfor %}
+  {% if conflicte %}<p><a class="boto" href="{{ url_for('fitxa', codi=codi, pestanya=pestanya) }}">Recarrega la fitxa</a> (es perden els canvis d'aquesta pantalla)</p>{% endif %}
+</div>
+{% endif %}
+{% block pestanya %}{% endblock %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "_fitxa.html" %}
+{% block pestanya %}
+<form method="post" class="caixa">
+  <h2>Titular</h2>
+  <div class="camps">{% for c, et, t, o in F.CAMPS_TITULAR %}{{ camp('titular.' ~ c, et, t, exp.titular[c], o) }}{% endfor %}</div>
+  <p class="gris">Domicili complet (es construeix sol): {{ domicili_complet or '—' }}</p>
+  {% include "_altres.html" with context %}
+  {% include "_desar.html" %}
+</form>
+{% endblock %}

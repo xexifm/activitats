@@ -1,0 +1,43 @@
+{% extends "_fitxa.html" %}
+{% block pestanya %}
+<div class="graella">
+  <section class="caixa">
+    <h2>Situació</h2>
+    {% set bloq = pendents_oberts|selectattr('gravetat', 'equalto', 'Bloquejant')|list %}
+    <p><b>Bloquejants:</b> {% if bloq %}<span class="vermell">{{ bloq|length }}</span>{% else %}cap{% endif %}
+      · <b>Pendents oberts:</b> {{ pendents_oberts|length }}
+      · <b>Per signar:</b> {{ per_signar|length }} · <b>Per rebre:</b> {{ per_rebre|length }}</p>
+    {% for p in bloq %}<p class="vermell">■ {{ p.tema }}: {{ p.text }}</p>{% endfor %}
+    {% set total = exp.normativa.punts|length %}
+    {% if total %}
+      {% set tancats = compte_norm['C'] + compte_norm['NA'] + compte_norm['INFO'] %}
+      <p><b>Normativa:</b> {{ tancats }} de {{ total }} punts tancats
+        {% for k in ['NC', 'P', 'AC'] %}{% if compte_norm[k] %} · <span class="est est-{{ k }}">{{ ESTATS_PUNT[k] }}: {{ compte_norm[k] }}</span>{% endif %}{% endfor %}</p>
+      <div class="barra"><div style="width: {{ (100 * tancats / total)|round }}%"></div></div>
+    {% else %}<p class="gris">Normativa sense punts.</p>{% endif %}
+  </section>
+  <section class="caixa">
+    <h2>Superfícies i instal·lacions</h2>
+    {% set s = exp.superficies %}{% set i = exp.instal_lacions %}
+    <p>Útil {{ s.util|xifra }} m² · construïda {{ s.construida|xifra }} m² · venda neta {{ s.neta_venda|xifra }} m² · ocupació {{ s.ocupacio|xifra(0) }} persones</p>
+    <p>Potència contractada {{ i.potencia_contractada_kw|xifra }} kW · instal·lada {{ i.potencia_instal_lada_kw|xifra }} kW · simultània {{ i.potencia_simultania_kw|xifra }} kW</p>
+    {% if s.origen %}<p class="gris">Font: {{ 'calculat pels generadors' if s.origen == 'generadors' else s.origen }}{% if s.data %} ({{ s.data }}){% endif %}</p>{% endif %}
+    <p>Visites: {{ exp.dates.visites|join(', ') or '—' }}</p>
+  </section>
+</div>
+<form method="post" class="caixa">
+  <h2>Expedient</h2>
+  <div class="camps">
+    {{ camp('estat', 'Estat', 'str', exp.estat, ESTATS) }}
+    {{ camp('tramit', 'Tràmit', 'str', exp.tramit, [('A', 'A · memòria + certificat'), ('B', 'B · només certificat')]) }}
+    {% for c, et, t, o in F.CAMPS_RESUM %}{{ camp(c, et, t, exp[c], o) }}{% endfor %}
+    {% for c, et, t, o in F.CAMPS_DATES %}{{ camp('dates.' ~ c, 'Data · ' ~ et, t, exp.dates[c], o) }}{% endfor %}
+  </div>
+  <label class="camp ample"><span>Notes</span><input type="hidden" name="t:notes" value="str"><textarea name="c:notes" rows="4">{{ exp.notes }}</textarea></label>
+  {% include "_desar.html" %}
+</form>
+<section class="caixa">
+  <h2>Historial</h2>
+  <ul class="historial">{% for h in exp.historial|reverse %}{% if loop.index <= 15 %}<li><span class="gris">{{ h.data }}</span> {{ h.canvi }}</li>{% endif %}{% endfor %}</ul>
+</section>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block cos %}
+<h1>Crear la fitxa de l'expedient {{ codi }}</h1>
+<p>Això és el que s'importarà. Encara no s'ha escrit res.</p>
+<pre class="informe">{{ informe }}</pre>
+<form method="post">
+  {% if el.exp %}<button class="boto">Crea la fitxa</button>{% endif %}
+  <a href="{{ url_for('tauler') }}">Cancel·la</a>
+</form>
+{% endblock %}

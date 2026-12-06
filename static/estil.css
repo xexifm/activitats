@@ -1,0 +1,112 @@
+/* Gestor de llicències: estil senzill, com l'arxiu base (Arial, franges grises, groc per al pendent) */
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.4 Arial, Helvetica, sans-serif; color: #222; background: #fafafa; }
+header { display: flex; align-items: center; gap: 24px; padding: 10px 24px; background: #3a3a3a; }
+header a { color: #fff; text-decoration: none; }
+header .marca { font-weight: bold; font-size: 16px; }
+header nav a { margin-right: 16px; opacity: .85; }
+header nav a:hover { opacity: 1; }
+main { padding: 20px 24px; max-width: 1400px; }
+h1 { font-size: 20px; margin: 0 0 14px; }
+a { color: #1f5fa8; }
+.gris { color: #888; }
+.vermell { color: #b3261e; }
+.centre { text-align: center; }
+.flash { background: #e8f2e8; border-left: 4px solid #4a8a4a; padding: 8px 12px; margin-bottom: 12px; }
+.filtres { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+.filtres input[type=search] { width: 320px; padding: 6px 8px; border: 1px solid #ccc; }
+.filtres select, .filtres button, .boto { padding: 6px 10px; border: 1px solid #bbb; background: #fff; cursor: pointer; font: inherit; }
+.boto { display: inline-block; text-decoration: none; color: #222; background: #f0f0f0; }
+.boto:hover, .filtres button:hover { background: #e4e4e4; }
+.taula { border-collapse: collapse; width: 100%; background: #fff; }
+.taula th { background: #e6e6e6; text-align: left; padding: 6px 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+.taula td { padding: 6px 8px; border-bottom: 1px solid #eee; vertical-align: top; }
+.taula tr:hover td { background: #f7f7f7; }
+.taula td.codi { font-weight: bold; white-space: nowrap; }
+.taula td.accions { white-space: nowrap; text-align: right; }
+.taula td.accions a { margin-left: 8px; }
+tr.sense-fitxa td { color: #888; }
+.etiqueta { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; background: #eee; white-space: nowrap; }
+.etiqueta[data-estat="Encàrrec"], .etiqueta[data-estat="Presa de dades"] { background: #e9e3f5; }
+.etiqueta[data-estat="Redacció"] { background: #dde9f7; }
+.etiqueta[data-estat="Pendent de signatures"] { background: #fff1b8; }
+.etiqueta[data-estat="Presentat"] { background: #d9eedb; }
+.etiqueta[data-estat="Requeriment/esmena"] { background: #f8d7d4; }
+.etiqueta[data-estat="Concedit"], .etiqueta[data-estat="Tancat"] { background: #e6e6e6; color: #555; }
+.xifra { display: inline-block; min-width: 22px; padding: 0 6px; border-radius: 10px; font-weight: bold; }
+.xifra.groc { background: #fff1b8; }
+.xifra.vermell { background: #f8d7d4; color: #b3261e; }
+.avisos { margin-top: 16px; background: #fff8e1; border-left: 4px solid #e0b000; padding: 8px 12px; font-size: 13px; }
+.avisos ul { margin: 4px 0 0 18px; padding: 0; }
+pre.informe { background: #fff; border: 1px solid #ddd; padding: 12px; white-space: pre-wrap; font-size: 12px; }
+
+/* fitxa */
+.capcalera h1 { margin-bottom: 2px; }
+.capcalera p { margin: 0 0 12px; }
+.pestanyes { display: flex; gap: 2px; border-bottom: 2px solid #3a3a3a; margin-bottom: 14px; }
+.pestanyes a { padding: 7px 14px; background: #e6e6e6; color: #333; text-decoration: none; }
+.pestanyes a.activa { background: #3a3a3a; color: #fff; }
+.caixa { background: #fff; border: 1px solid #e2e2e2; padding: 12px 16px; margin-bottom: 14px; }
+.caixa h2 { font-size: 15px; margin: 0 0 10px; padding-bottom: 4px; border-bottom: 1px solid #eee; }
+.caixa h3 { font-size: 13px; margin: 14px 0 6px; }
+.graella { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.graella .caixa { margin-bottom: 0; }
+.graella + * { margin-top: 14px; }
+.camps { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px 16px; }
+.camp { display: flex; flex-direction: column; font-size: 12px; color: #555; }
+.camp.ample { grid-column: 1 / -1; margin-top: 8px; }
+.camp input[type=text], .camp select, .camp textarea { font: 14px Arial, sans-serif; padding: 5px 6px; border: 1px solid #ccc; margin-top: 2px; color: #222; }
+.camp input[type=checkbox] { margin-top: 6px; width: 18px; height: 18px; }
+.camp.buit input[type=text], .camp.buit select { background: #fffbe6; }
+.camp .lectura { font-size: 14px; color: #2c4a6b; padding: 5px 0; font-weight: normal; background: #eef3f8; padding-left: 6px; margin-top: 2px; }
+.desar { position: sticky; bottom: 0; background: #fafafa; padding: 10px 0; border-top: 1px solid #ddd; margin-top: 10px; }
+.boto.primari { background: #3a3a3a; color: #fff; border-color: #3a3a3a; padding: 7px 22px; }
+.boto.primari:hover { background: #222; }
+.errors { background: #fdecea; border-left: 4px solid #b3261e; padding: 8px 12px; margin-bottom: 12px; color: #8c1d18; }
+.calculat { display: inline-block; font-size: 11px; font-weight: normal; background: #e4edf6; color: #2c4a6b; padding: 0 6px; border-radius: 8px; }
+.calc-text { background: #eef3f8; color: #2c4a6b; padding: 4px 6px; font-size: 13px; }
+details.plantilla summary { font-size: 11px; color: #888; cursor: pointer; }
+.barra { height: 8px; background: #eee; border-radius: 4px; overflow: hidden; }
+.barra.gran { height: 14px; margin-bottom: 8px; }
+.barra div { height: 100%; background: #5a9a5a; }
+.historial { margin: 0; padding-left: 18px; font-size: 13px; }
+.taula.petita td, .taula.petita th { font-size: 12px; padding: 4px 6px; }
+.taula.edit td { padding: 3px 4px; }
+.taula.edit input[type=text], .taula.edit select, .taula.edit textarea { width: 100%; font: 13px Arial, sans-serif; padding: 3px 4px; border: 1px solid #ddd; }
+.taula.edit textarea { resize: vertical; }
+.taula tr.groc td { background: #fffbe6; }
+tr.resolt td { opacity: .5; }
+tr.grav-Bloquejant td:first-child { border-left: 4px solid #b3261e; }
+tr.grav-Imprescindible td:first-child { border-left: 4px solid #e0b000; }
+tr.nova td { background: #f6f6f6; }
+tr.no-aplica td { color: #999; }
+td.col-text { width: 55%; } td.col-gravetat { width: 140px; } td.col-resolt { width: 50px; text-align: center; }
+td.col-document { width: 28%; } td.col-obs { width: 20%; } td.col-annex { width: 70px; } td.col-aplica { text-align: center; }
+a.ok { color: #2e7d32; text-decoration: none; white-space: nowrap; }
+ul.fitxers { columns: 2; margin: 0; padding-left: 18px; font-size: 13px; }
+a.petit { font-size: 12px; font-weight: normal; margin-left: 8px; }
+/* estats dels punts */
+.est { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; text-decoration: none; color: #222; margin-right: 2px; }
+.est.actiu { outline: 2px solid #3a3a3a; }
+.est-C { background: #d9eedb; } .est-NC { background: #f8d7d4; } .est-P, .est-AC { background: #fff1b8; }
+.est-NA { background: #e6e6e6; } .est-INFO { background: #e4edf6; } .est-buit { background: #fff; border: 1px solid #ccc; }
+select.est-C { background: #d9eedb; } select.est-NC { background: #f8d7d4; } select.est-P, select.est-AC { background: #fff1b8; }
+select.est-NA { background: #e6e6e6; } select.est-INFO { background: #e4edf6; }
+.taula.norm td { font-size: 13px; }
+.taula.norm td.col-ref { width: 16%; } .taula.norm td.col-exi { width: 24%; } .taula.norm td.col-est { width: 120px; }
+.taula.norm td.col-just { width: 34%; } .taula.norm td.col-situ { width: 18%; }
+tr.fila-NC td.col-ref { border-left: 4px solid #b3261e; } tr.fila-P td.col-ref, tr.fila-AC td.col-ref { border-left: 4px solid #e0b000; }
+.vf { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 3px; }
+.vf input::placeholder { color: #bbb; }
+.quant { display: inline-block; font-size: 10px; color: #8a6d00; margin-top: 2px; }
+label.check { font-size: 12px; color: #555; display: flex; gap: 4px; align-items: center; margin-top: 3px; }
+label.check input { width: auto !important; }
+.num { text-align: right; white-space: nowrap; }
+.taula tfoot th { background: #e6e6e6; }
+.resum-hon { width: auto; margin-top: 12px; } .resum-hon td { min-width: 120px; }
+td.groc { background: #fff1b8; }
+td.col-import { width: 120px; } td.col-qui { width: 120px; } td.col-data { width: 120px; }
+.etiqueta[data-estat="canviat"], .etiqueta[data-estat="nou"] { background: #dde9f7; }
+.etiqueta[data-estat="igual"], .etiqueta[data-estat="no aplica"] { background: #eee; color: #666; }
+.etiqueta[data-estat="error"] { background: #f8d7d7; }
+ul.petit { margin: 4px 0 0; padding-left: 16px; font-size: 12px; color: #555; }

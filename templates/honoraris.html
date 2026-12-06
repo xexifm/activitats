@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block cos %}
+<h1>Honoraris</h1>
+<p><b>{{ balanc }}</b> <span class="gris">(saldo d'en Sergi en total: {{ totals.saldo_s|euros }})</span></p>
+<table class="taula">
+  <thead><tr><th>Codi</th><th>Concepte</th><th>Any</th><th>Base</th><th>IRPF</th><th>Net</th><th>Pertoca Sergi</th><th>Pertoca Andrea</th>
+    <th>Cobrat Sergi</th><th>Cobrat Andrea</th><th>Saldo Sergi</th><th>Pendent de cobrar</th></tr></thead>
+  <tbody>
+  {% for f in files %}{% set c = f.calc %}{% set h = f.exp.honoraris %}
+    <tr><td class="codi"><a href="{{ url_for('fitxa', codi=f.codi, pestanya='honoraris') }}">{{ f.codi }}</a></td>
+      <td>{{ h.concepte or f.exp.establiment.nom_comercial }}</td><td>{{ h.any or '' }}</td>
+      {% if c %}
+      <td class="num">{{ c.base|euros }}</td><td class="num">{{ c.irpf|euros }}</td><td class="num">{{ c.net|euros }}</td>
+      <td class="num">{{ c.pertoca.Sergi|euros }}</td><td class="num">{{ c.pertoca.Andrea|euros }}</td>
+      <td class="num">{{ c.cobrat.Sergi|euros }}</td><td class="num">{{ c.cobrat.Andrea|euros }}</td>
+      <td class="num {{ 'vermell' if c.saldo.Sergi < 0 }}">{{ c.saldo.Sergi|euros }}</td>
+      <td class="num">{{ c.pendent_cobrar|euros if c.pendent_cobrar > 0.005 else '' }}</td>
+      {% else %}<td colspan="9" class="gris">sense honoraris</td>{% endif %}</tr>
+  {% endfor %}
+  </tbody>
+  <tfoot><tr><th colspan="3">Total</th><th class="num">{{ totals.base|euros }}</th><th class="num">{{ totals.irpf|euros }}</th><th class="num">{{ totals.net|euros }}</th>
+    <th class="num">{{ totals.pertoca_s|euros }}</th><th class="num">{{ totals.pertoca_a|euros }}</th><th class="num">{{ totals.cobrat_s|euros }}</th>
+    <th class="num">{{ totals.cobrat_a|euros }}</th><th class="num">{{ totals.saldo_s|euros }}</th><th class="num">{{ totals.pendent|euros }}</th></tr></tfoot>
+</table>
+<p class="gris">Saldo positiu: en Sergi ha cobrat més del que li pertoca i ho ha de passar a l'Andrea.</p>
+{% endblock %}

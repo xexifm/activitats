@@ -1,0 +1,32 @@
+{% extends "_fitxa.html" %}
+{% macro existeix(nom) -%}
+{%- if nom and troba is defined -%}{% set f = troba(nom) %}
+  {%- if f %}<a class="ok" title="{{ f.name }}" href="{{ url_for('obrir_fitxer', codi=codi, f=f.relative_to(carpeta).as_posix()) }}">✔ obre</a>{% else %}<span class="vermell" title="No és a 02 - Documentació client ni a l'arrel">✘ no hi és</span>{% endif -%}
+{%- endif -%}
+{%- endmacro %}
+{% block pestanya %}
+<form method="post">
+<section class="caixa">
+  <h2>Documents per signar <span class="gris">(el titular)</span></h2>
+  <table class="taula edit">
+    <tr>{% for c, et, t, o in F.COLS_SIGNAR %}<th>{{ et }}</th>{% endfor %}<th></th></tr>
+    {% for d in exp.documents_signar %}{% set i = loop.index0 %}
+    <tr class="doc-{{ d.estat|replace(' ', '-') }}">{% for c, et, t, o in F.COLS_SIGNAR %}<td class="col-{{ c }}">{{ cel('documents_signar.' ~ i ~ '.' ~ c, t, d[c], o) }}</td>{% endfor %}
+      <td>{{ existeix(d.fitxer) }}</td></tr>{% endfor %}
+    <tr class="nova">{% for c, et, t, o in F.COLS_SIGNAR %}<td>{{ cel('documents_signar.+.' ~ c, t, 'Per preparar' if c == 'estat' else '', o) }}</td>{% endfor %}<td class="gris">nou</td></tr>
+  </table>
+</section>
+<section class="caixa">
+  <h2>Documents per rebre <span class="gris">(annexos)</span></h2>
+  <table class="taula edit">
+    <tr>{% for c, et, t, o in F.COLS_REBRE %}<th>{{ et }}</th>{% endfor %}<th></th></tr>
+    {% for d in exp.documents_rebre %}{% set i = loop.index0 %}
+    <tr class="{{ 'no-aplica' if not d.aplica }} doc-{{ d.estat }}" title="{{ d.annex_titol }}">{% for c, et, t, o in F.COLS_REBRE %}<td class="col-{{ c }}">{{ cel('documents_rebre.' ~ i ~ '.' ~ c, t, d[c], o) }}</td>{% endfor %}
+      <td>{% for f in d.fitxers %}{{ existeix(f) }} {% endfor %}</td></tr>{% endfor %}
+    <tr class="nova">{% for c, et, t, o in F.COLS_REBRE %}<td>{{ cel('documents_rebre.+.' ~ c, t, 'Pendent' if c == 'estat' else (True if c == 'aplica' else ''), o) }}</td>{% endfor %}<td class="gris">nou</td></tr>
+  </table>
+  <p class="gris">Es busca cada fitxer a «02 - Documentació client» i a l'arrel; el nom curt («REMAB.pdf») també troba «{{ exp.codi_fitxers or 'AANN_ADREÇA' }}_REMAB.pdf».</p>
+</section>
+{% include "_desar.html" %}
+</form>
+{% endblock %}
