@@ -28,6 +28,25 @@ Regenera documents  (a la capçalera de la fitxa) executa els generadors amb les
                 certificat ni el PDF conjunt. Tarda uns 40 segons
 
 ------------------------------------------------------------------
+AL MÒBIL (VISITA)
+------------------------------------------------------------------
+https://xexifm.github.io/activitats/  (GitHub Pages, carpeta docs\ d'aquest programa)
+Al mòbil: obre l'adreça, «Afegeix a la pantalla d'inici» i inicia sessió amb Google
+(el compte del Drive). Llegeix i escriu les mateixes fitxes (dades\expedients) al Drive.
+- Normativa (filtres In situ / Per revisar / Tots): estat, comprovat in situ, valor,
+  font i justificació. Pendents (marcar resolts, afegir-ne). Dades del titular i de
+  l'establiment. Estat i notes. Fotos a «AANN - ...\04 - Fotos\AAAA-MM-DD visita».
+- Sense cobertura: els canvis i les fotos es guarden al telèfon i s'envien sols quan
+  torna la connexió. Cada canvi només s'escriu si al Drive hi ha el valor que hi havia
+  quan es va fer; si el PC l'ha canviat mentrestant, no se sobreescriu: surt a Resum
+  perquè triïs.
+- Les mateixes regles: cap «Compleix» quantitatiu sense valor i font; «No aplica» amb
+  motiu. Cada enviament s'apunta a l'historial de la fitxa («Mòbil: ...»).
+- Regenerar documents, nou expedient i honoraris, només al PC.
+- Codi: docs\ (config.js té els identificadors del Drive i del client de Google; cap dada
+  personal: el codi és públic, les fitxes no).
+
+------------------------------------------------------------------
 ON SÓN LES DADES
 ------------------------------------------------------------------
 dades\expedients\AANN.json     una fitxa per expedient (l'única font de les dades
