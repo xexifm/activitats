@@ -1,2 +1,9 @@
 flask>=3.0,<4
 openpyxl>=3.1
+pytest>=8
+# per als generadors (dades.py necessita ezdxf; la resta, per generar els documents)
+ezdxf>=1.1
+python-docx>=1.1
+reportlab>=4
+matplotlib>=3.8
+pypdf>=4

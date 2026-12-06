@@ -206,7 +206,8 @@ def ordres_python(cfg: Config) -> list[list[str]]:
     if cfg.python_generadors:
         p = cfg.python_generadors
         return [[p] if Path(p).exists() else p.split()]
-    return [["py", "-3"], ["python"], [sys.executable]]
+    # primer el del gestor, que té les llibreries dels generadors (requirements.txt)
+    return [[sys.executable], ["py", "-3"], ["python"]]
 
 
 def calcular_amb_generadors(cfg: Config, dir_gen: Path) -> dict:
@@ -311,15 +312,38 @@ def _tokens(text: str) -> set[str]:
     return {t for t in normalitza(text).split() if t not in buides}
 
 
+# Bloc de normativa.py -> (blocs del catàleg on es busca, inici de la norma al catàleg). Evita enllaços
+# entre normes diferents amb paraules iguals (p. ex. «DB SI 2» amb «DB HS 2»). Un bloc que no hi és
+# es busca a tot el catàleg.
+BLOC_CATALEG = {
+    "OMAIIA": (("0", "1"), ""), "SI1": (("2",), "DB SI 1"), "SI2": (("2",), "DB SI 2"),
+    "SI3": (("2",), "DB SI 3"), "SI4": (("2",), "DB SI 4"), "SI5": (("2",), "DB SI 5"),
+    "SI6": (("2",), "DB SI 6"), "SUA": (("3",), "DB SUA"), "ACCESS": (("3",), ""), "HS": (("4",), "DB HS"),
+    "HR": (("4",), "DB HR"), "ORCPCI": (("5",), ""), "UNE12845": (("6",), "UNE-EN 12845"),
+    "UNE23007": (("6",), "UNE 23007"), "RIPCI": (("6",), ""), "OMA": (("7",), ""), "OUPU": (("8",), ""),
+    "OECCAB": (("9",), ""), "RESIDUS": (("10",), ""), "SST": (("11",), ""), "REBT": (("12",), "REBT"),
+    "RITE": (("12",), "RITE"),
+}
+
+
+def _candidats_del_bloc(cands: list, bloc: str) -> list:
+    if bloc not in BLOC_CATALEG:
+        return cands
+    nums, norma = BLOC_CATALEG[bloc]
+    pref = normalitza(norma)
+    return [x for x in cands if x[0].get("bloc") in nums and (not pref or normalitza(x[0]["norma"]).startswith(pref))]
+
+
 def assignar_codis(punts: list[dict], titols_bloc: dict, cataleg: dict) -> int:
     """Enllaça cada punt de l'expedient amb el punt del catàleg que hi encaixa (si n'hi ha un de
-    clar). Retorna quants s'han enllaçat."""
-    cands = [(c, _tokens(f"{c['norma']} {c['article']} {c['punt']}"), _tokens(c["exigencia"]),
-              _tokens(c["norma"])) for c in cataleg.get("punts", [])]
+    clar), buscant només a la mateixa norma (BLOC_CATALEG). Retorna quants s'han enllaçat."""
+    tots = [(c, _tokens(f"{c['norma']} {c['article']} {c['punt']}"), _tokens(c["exigencia"]),
+             _tokens(c["norma"])) for c in cataleg.get("punts", [])]
     n = 0
     for p in punts:
         if p.get("codi"):
             continue
+        cands = _candidats_del_bloc(tots, p["bloc"])
         ref = _tokens(p["referencia"] + " " + titols_bloc.get(p["bloc"], ""))
         exi = _tokens(p["exigencia"])
         tb = _tokens(titols_bloc.get(p["bloc"], ""))
@@ -330,7 +354,8 @@ def assignar_codis(punts: list[dict], titols_bloc: dict, cataleg: dict) -> int:
             s = 0.6 * s1 + 0.4 * s2 + (0.15 if tb and tb <= t_norma else 0)
             punts_c.append((s, c["codi"]))
         punts_c.sort(reverse=True)
-        if punts_c and punts_c[0][0] >= 0.35 and (len(punts_c) == 1 or punts_c[0][0] - punts_c[1][0] >= 0.05):
+        llindar = 0.25 if p["bloc"] in BLOC_CATALEG else 0.35  # dins la mateixa norma n'hi ha prou amb menys
+        if punts_c and punts_c[0][0] >= llindar and (len(punts_c) == 1 or punts_c[0][0] - punts_c[1][0] >= 0.05):
             p["codi"] = punts_c[0][1]
             n += 1
     return n

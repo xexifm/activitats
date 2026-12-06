@@ -5,7 +5,9 @@ rem   GESTOR.bat importar   importacio inicial (mostra l'informe i pregunta aban
 chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
-set "ENTORN=%LOCALAPPDATA%\gestor-llicencies"
+rem L'entorn va a %USERPROFILE% i no a %LOCALAPPDATA%: el Python de la Microsoft Store redirigeix
+rem %LOCALAPPDATA% a una altra carpeta i aleshores no es troba el python.exe de l'entorn.
+set "ENTORN=%USERPROFILE%\.gestor-llicencies"
 set "PY=%ENTORN%\.venv\Scripts\python.exe"
 set PYTHONDONTWRITEBYTECODE=1
 set PYTHONIOENCODING=utf-8

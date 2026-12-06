@@ -136,6 +136,21 @@ def test_codis_del_cataleg(cfg):
     assert p["UNE23007.2"]["codi"] == ""  # sense un punt clar al catàleg de mostra
 
 
+def test_codis_nomes_de_la_mateixa_norma():
+    """Un punt del DB SI 2 no s'enllaça amb el DB HS 2 encara que comparteixin paraules."""
+    cataleg = {"punts": [
+        {"codi": "2.6", "bloc": "2", "norma": "DB SI 2", "article": "Apartat 1",
+         "punt": "Separació de buits a façana entre sectors", "exigencia": "Distància entre buits"},
+        {"codi": "4.2", "bloc": "4", "norma": "DB HS 2", "article": "-", "punt": "Residus",
+         "exigencia": "Espai per als residus"}]}
+    punts = [{"id": "SI2.1", "bloc": "SI2", "codi": "", "referencia": "DB SI 2 - Propagació exterior",
+              "exigencia": "Limita la propagació per façanes, mitgeres i cobertes entre sectors"},
+             {"id": "X.1", "bloc": "X", "codi": "", "referencia": "DB HS 2 - Residus", "exigencia": "Espai per als residus"}]
+    importar.assignar_codis(punts, {"SI2": "DB SI 2", "X": "Altres"}, cataleg)
+    assert punts[0]["codi"] == "2.6"
+    assert punts[1]["codi"] == "4.2"  # un bloc desconegut es busca a tot el catàleg
+
+
 def test_sense_ezdxf_fa_servir_ast(cfg):
     """Si el Python dels generadors no pot importar dades.py, es fa amb ast i s'avisa."""
     f = _gen_dir(cfg.carpeta_la) / "dades.py"
